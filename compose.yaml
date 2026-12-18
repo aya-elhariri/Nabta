@@ -1,0 +1,28 @@
+services:
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [sessions]
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      NABTA_MODE: oracle
+      REDIS_URL: redis://cache:6379/0
+      APP_ORIGIN: ${APP_ORIGIN:?Provide the HTTPS site origin}
+      ORACLE_USER: ${ORACLE_USER:?Oracle application account}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Oracle password}
+      ORACLE_SCHEMA: ${ORACLE_SCHEMA:?Existing schema}
+      ORACLE_DSN: ${ORACLE_DSN:?Oracle connection string}
+    depends_on: [cache]
+    networks: [default, sessions]
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+networks:
+  sessions:
+    internal: true

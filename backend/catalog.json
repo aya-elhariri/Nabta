@@ -1,0 +1,4191 @@
+[
+  {
+    "warehouses": {
+      "cols": {
+        "warehouse_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "warehouse_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null
+        },
+        "warehouse_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "address": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "city": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "country": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "phone": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "email": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "total_capacity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        },
+        "warehouse_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "MAINTENANCE"
+          ]
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "warehouse_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (warehouse_id)",
+        "UNIQUE (warehouse_code)",
+        "CHECK (total_capacity > 0)",
+        "CHECK (warehouse_status IN ('ACTIVE','INACTIVE','MAINTENANCE'))"
+      ]
+    },
+    "warehouse_zones": {
+      "cols": {
+        "zone_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "zone_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null
+        },
+        "zone_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "zone_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null,
+          "options": [
+            "RECEIVING",
+            "STORAGE",
+            "COLD",
+            "HAZMAT",
+            "PICKING",
+            "SHIPPING"
+          ]
+        },
+        "description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "zone_capacity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        },
+        "zone_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "FULL"
+          ]
+        }
+      },
+      "pk": [
+        "zone_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (zone_id)",
+        "UNIQUE (warehouse_id, zone_code)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "CHECK (zone_type IN ('RECEIVING','STORAGE','COLD','HAZMAT','PICKING','SHIPPING'))",
+        "CHECK (zone_capacity > 0)",
+        "CHECK (zone_status IN ('ACTIVE','INACTIVE','FULL'))"
+      ]
+    },
+    "location_types": {
+      "cols": {
+        "location_type_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "type_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(50)",
+          "default": null
+        },
+        "description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "is_active": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "Y",
+          "options": [
+            "Y",
+            "N"
+          ]
+        }
+      },
+      "pk": [
+        "location_type_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (location_type_id)",
+        "UNIQUE (type_name)",
+        "CHECK (is_active IN ('Y','N'))"
+      ]
+    },
+    "storage_locations": {
+      "cols": {
+        "location_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "zone_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouse_zones"
+        },
+        "location_type_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "location_types"
+        },
+        "location_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "aisle": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": null
+        },
+        "rack": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": null
+        },
+        "shelf": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": null
+        },
+        "bin": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": null
+        },
+        "capacity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        },
+        "location_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "AVAILABLE",
+          "options": [
+            "AVAILABLE",
+            "OCCUPIED",
+            "BLOCKED",
+            "MAINTENANCE"
+          ]
+        }
+      },
+      "pk": [
+        "location_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (location_id)",
+        "UNIQUE (zone_id, location_code)",
+        "FOREIGN KEY (zone_id) REFERENCES WAREHOUSE_ZONES(zone_id)",
+        "FOREIGN KEY (location_type_id) REFERENCES LOCATION_TYPES(location_type_id)",
+        "CHECK (capacity > 0)",
+        "CHECK (location_status IN ('AVAILABLE','OCCUPIED','BLOCKED','MAINTENANCE'))"
+      ]
+    },
+    "employees": {
+      "cols": {
+        "employee_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "employee_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null
+        },
+        "first_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "last_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "email": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "phone": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "job_title": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "hire_date": {
+          "type": "date",
+          "required": true,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "employment_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "ON_LEAVE",
+            "TERMINATED"
+          ]
+        }
+      },
+      "pk": [
+        "employee_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (employee_id)",
+        "UNIQUE (employee_number)",
+        "UNIQUE (email)",
+        "CHECK (employment_status IN ('ACTIVE','ON_LEAVE','TERMINATED'))"
+      ]
+    },
+    "warehouse_staff_assignments": {
+      "cols": {
+        "assignment_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "employee_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "assigned_role": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "start_date": {
+          "type": "date",
+          "required": true,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "end_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "is_primary": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "Y",
+          "options": [
+            "Y",
+            "N"
+          ]
+        }
+      },
+      "pk": [
+        "assignment_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (assignment_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (employee_id) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (end_date IS NULL OR end_date >= start_date)",
+        "CHECK (is_primary IN ('Y','N'))"
+      ]
+    },
+    "product_categories": {
+      "cols": {
+        "category_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "parent_category_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "product_categories"
+        },
+        "category_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "is_active": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "Y",
+          "options": [
+            "Y",
+            "N"
+          ]
+        }
+      },
+      "pk": [
+        "category_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (category_id)",
+        "UNIQUE (category_name)",
+        "FOREIGN KEY (parent_category_id) REFERENCES PRODUCT_CATEGORIES(category_id)",
+        "CHECK (is_active IN ('Y','N'))"
+      ]
+    },
+    "units_of_measure": {
+      "cols": {
+        "uom_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "uom_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": null
+        },
+        "uom_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(50)",
+          "default": null
+        },
+        "uom_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null,
+          "options": [
+            "COUNT",
+            "WEIGHT",
+            "VOLUME",
+            "LENGTH"
+          ]
+        },
+        "description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        }
+      },
+      "pk": [
+        "uom_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (uom_id)",
+        "UNIQUE (uom_code)",
+        "CHECK (uom_type IN ('COUNT','WEIGHT','VOLUME','LENGTH'))"
+      ]
+    },
+    "products": {
+      "cols": {
+        "product_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "category_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "product_categories"
+        },
+        "base_uom_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "units_of_measure"
+        },
+        "sku": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(50)",
+          "default": null
+        },
+        "product_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        },
+        "reorder_level": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(12,3)",
+          "default": "0"
+        },
+        "reorder_quantity": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(12,3)",
+          "default": "0"
+        },
+        "track_lot": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "N",
+          "options": [
+            "Y",
+            "N"
+          ]
+        },
+        "track_expiry": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "N",
+          "options": [
+            "Y",
+            "N"
+          ]
+        },
+        "product_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "DISCONTINUED",
+            "HOLD"
+          ]
+        }
+      },
+      "pk": [
+        "product_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (product_id)",
+        "UNIQUE (sku)",
+        "FOREIGN KEY (category_id) REFERENCES PRODUCT_CATEGORIES(category_id)",
+        "FOREIGN KEY (base_uom_id) REFERENCES UNITS_OF_MEASURE(uom_id)",
+        "CHECK (reorder_level >= 0)",
+        "CHECK (reorder_quantity >= 0)",
+        "CHECK (track_lot IN ('Y','N'))",
+        "CHECK (track_expiry IN ('Y','N'))",
+        "CHECK (product_status IN ('ACTIVE','DISCONTINUED','HOLD'))"
+      ]
+    },
+    "product_uom_conversions": {
+      "cols": {
+        "conversion_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "from_uom_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "units_of_measure"
+        },
+        "to_uom_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "units_of_measure"
+        },
+        "conversion_factor": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,6)",
+          "default": null
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "conversion_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (conversion_id)",
+        "UNIQUE (product_id, from_uom_id, to_uom_id)",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (from_uom_id) REFERENCES UNITS_OF_MEASURE(uom_id)",
+        "FOREIGN KEY (to_uom_id) REFERENCES UNITS_OF_MEASURE(uom_id)",
+        "CHECK (conversion_factor > 0)",
+        "CHECK (from_uom_id <> to_uom_id)"
+      ]
+    },
+    "suppliers": {
+      "cols": {
+        "supplier_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "supplier_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null
+        },
+        "supplier_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "contact_name": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "email": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "phone": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "address": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "city": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "country": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "supplier_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "BLACKLISTED"
+          ]
+        }
+      },
+      "pk": [
+        "supplier_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (supplier_id)",
+        "UNIQUE (supplier_code)",
+        "CHECK (supplier_status IN ('ACTIVE','INACTIVE','BLACKLISTED'))"
+      ]
+    },
+    "supplier_products": {
+      "cols": {
+        "supplier_product_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "supplier_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "suppliers"
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "supplier_product_code": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(50)",
+          "default": null
+        },
+        "unit_price": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        },
+        "lead_time_days": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(5)",
+          "default": "1"
+        },
+        "is_preferred": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "N",
+          "options": [
+            "Y",
+            "N"
+          ]
+        }
+      },
+      "pk": [
+        "supplier_product_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (supplier_product_id)",
+        "UNIQUE (supplier_id, product_id)",
+        "FOREIGN KEY (supplier_id) REFERENCES SUPPLIERS(supplier_id)",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "CHECK (unit_price >= 0)",
+        "CHECK (lead_time_days >= 0)",
+        "CHECK (is_preferred IN ('Y','N'))"
+      ]
+    },
+    "purchase_requisitions": {
+      "cols": {
+        "requisition_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "requested_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "requisition_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": "SYSDATE"
+        },
+        "requisition_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "DRAFT",
+          "options": [
+            "DRAFT",
+            "SUBMITTED",
+            "APPROVED",
+            "ORDERED",
+            "REJECTED"
+          ]
+        },
+        "priority": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": "MEDIUM",
+          "options": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "URGENT"
+          ]
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "requisition_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (requisition_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (requested_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (requisition_status IN ('DRAFT','SUBMITTED','APPROVED','ORDERED','REJECTED'))",
+        "CHECK (priority IN ('LOW','MEDIUM','HIGH','URGENT'))"
+      ]
+    },
+    "purchase_requisition_lines": {
+      "cols": {
+        "requisition_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "purchase_requisitions"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "requested_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "needed_by_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        }
+      },
+      "pk": [
+        "requisition_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (requisition_id, line_number)",
+        "FOREIGN KEY (requisition_id) REFERENCES PURCHASE_REQUISITIONS(requisition_id) ON DELETE CASCADE",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "CHECK (line_number >= 1)",
+        "CHECK (requested_quantity > 0)"
+      ]
+    },
+    "purchase_orders": {
+      "cols": {
+        "purchase_order_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "supplier_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "suppliers"
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "created_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "po_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "order_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": "SYSDATE"
+        },
+        "expected_delivery_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "po_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": "OPEN",
+          "options": [
+            "DRAFT",
+            "OPEN",
+            "PARTIALLY_RECEIVED",
+            "RECEIVED",
+            "CANCELLED"
+          ]
+        },
+        "total_amount": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(14,2)",
+          "default": "0"
+        }
+      },
+      "pk": [
+        "purchase_order_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (purchase_order_id)",
+        "UNIQUE (po_number)",
+        "FOREIGN KEY (supplier_id) REFERENCES SUPPLIERS(supplier_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (created_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (expected_delivery_date IS NULL OR expected_delivery_date >= order_date)",
+        "CHECK (po_status IN ('DRAFT','OPEN','PARTIALLY_RECEIVED','RECEIVED','CANCELLED'))",
+        "CHECK (total_amount >= 0)"
+      ]
+    },
+    "purchase_order_lines": {
+      "cols": {
+        "purchase_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "purchase_orders"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "requisition_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "requisition_line_number": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "ordered_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "unit_price": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        }
+      },
+      "pk": [
+        "purchase_order_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (purchase_order_id, line_number)",
+        "FOREIGN KEY (purchase_order_id) REFERENCES PURCHASE_ORDERS(purchase_order_id) ON DELETE CASCADE",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (requisition_id, requisition_line_number)\n    REFERENCES PURCHASE_REQUISITION_LINES(requisition_id, line_number)",
+        "CHECK (line_number >= 1)",
+        "CHECK (ordered_quantity > 0)",
+        "CHECK (unit_price >= 0)"
+      ]
+    },
+    "goods_receipts": {
+      "cols": {
+        "goods_receipt_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "purchase_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "purchase_orders"
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "received_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "receipt_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "receipt_date": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "receipt_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "COMPLETED",
+          "options": [
+            "DRAFT",
+            "COMPLETED",
+            "CANCELLED"
+          ]
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "goods_receipt_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (goods_receipt_id)",
+        "UNIQUE (receipt_number)",
+        "FOREIGN KEY (purchase_order_id) REFERENCES PURCHASE_ORDERS(purchase_order_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (received_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (receipt_status IN ('DRAFT','COMPLETED','CANCELLED'))"
+      ]
+    },
+    "inventory_lots": {
+      "cols": {
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "lot_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "manufacture_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "expiry_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "lot_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "QUARANTINE",
+            "EXPIRED",
+            "DEPLETED"
+          ]
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "lot_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (lot_id)",
+        "UNIQUE (product_id, lot_number)",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "CHECK (expiry_date IS NULL OR manufacture_date IS NULL OR expiry_date >= manufacture_date)",
+        "CHECK (lot_status IN ('ACTIVE','QUARANTINE','EXPIRED','DEPLETED'))"
+      ]
+    },
+    "goods_receipt_lines": {
+      "cols": {
+        "goods_receipt_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "goods_receipts"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "purchase_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "po_line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "destination_location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "received_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        }
+      },
+      "pk": [
+        "goods_receipt_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (goods_receipt_id, line_number)",
+        "FOREIGN KEY (goods_receipt_id) REFERENCES GOODS_RECEIPTS(goods_receipt_id) ON DELETE CASCADE",
+        "FOREIGN KEY (purchase_order_id, po_line_number)\n    REFERENCES PURCHASE_ORDER_LINES(purchase_order_id, line_number)",
+        "FOREIGN KEY (destination_location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "CHECK (line_number >= 1)",
+        "CHECK (received_quantity > 0)"
+      ]
+    },
+    "inventory_balances": {
+      "cols": {
+        "balance_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "quantity_on_hand": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": "0"
+        },
+        "quantity_reserved": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": "0"
+        },
+        "quantity_available": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "last_updated_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "balance_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (balance_id)",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "CHECK (quantity_on_hand >= 0)",
+        "CHECK (quantity_reserved >= 0 AND quantity_reserved <= quantity_on_hand)"
+      ]
+    },
+    "stock_adjustments": {
+      "cols": {
+        "adjustment_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "created_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "approved_by": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "adjustment_date": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "adjustment_reason": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "adjustment_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "DRAFT",
+          "options": [
+            "DRAFT",
+            "APPROVED",
+            "POSTED",
+            "CANCELLED"
+          ]
+        },
+        "approved_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        }
+      },
+      "pk": [
+        "adjustment_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (adjustment_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (created_by) REFERENCES EMPLOYEES(employee_id)",
+        "FOREIGN KEY (approved_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (adjustment_status IN ('DRAFT','APPROVED','POSTED','CANCELLED'))"
+      ]
+    },
+    "stock_adjustment_lines": {
+      "cols": {
+        "adjustment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "stock_adjustments"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "quantity_adjusted": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "line_notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        }
+      },
+      "pk": [
+        "adjustment_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (adjustment_id, line_number)",
+        "FOREIGN KEY (adjustment_id) REFERENCES STOCK_ADJUSTMENTS(adjustment_id) ON DELETE CASCADE",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "CHECK (line_number >= 1)",
+        "CHECK (quantity_adjusted <> 0)"
+      ]
+    },
+    "stock_transfers": {
+      "cols": {
+        "transfer_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "source_warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "destination_warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "requested_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "transfer_date": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "transfer_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "PENDING",
+          "options": [
+            "PENDING",
+            "IN_TRANSIT",
+            "COMPLETED",
+            "CANCELLED"
+          ]
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "transfer_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (transfer_id)",
+        "FOREIGN KEY (source_warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (destination_warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (requested_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (transfer_status IN ('PENDING','IN_TRANSIT','COMPLETED','CANCELLED'))"
+      ]
+    },
+    "stock_transfer_lines": {
+      "cols": {
+        "transfer_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "stock_transfers"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "source_location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "destination_location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "quantity_transferred": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        }
+      },
+      "pk": [
+        "transfer_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (transfer_id, line_number)",
+        "FOREIGN KEY (transfer_id) REFERENCES STOCK_TRANSFERS(transfer_id) ON DELETE CASCADE",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "FOREIGN KEY (source_location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (destination_location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "CHECK (line_number >= 1)",
+        "CHECK (quantity_transferred > 0)",
+        "CHECK (source_location_id <> destination_location_id)"
+      ]
+    },
+    "cycle_counts": {
+      "cols": {
+        "cycle_count_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "conducted_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "count_date": {
+          "type": "date",
+          "required": false,
+          "auto": false,
+          "sql": "DATE",
+          "default": "SYSDATE"
+        },
+        "count_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "OPEN",
+          "options": [
+            "OPEN",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "RECONCILED"
+          ]
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "cycle_count_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (cycle_count_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (conducted_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (count_status IN ('OPEN','IN_PROGRESS','COMPLETED','RECONCILED'))"
+      ]
+    },
+    "cycle_count_lines": {
+      "cols": {
+        "cycle_count_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "cycle_counts"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "expected_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "counted_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "discrepancy_quantity": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        }
+      },
+      "pk": [
+        "cycle_count_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (cycle_count_id, line_number)",
+        "FOREIGN KEY (cycle_count_id) REFERENCES CYCLE_COUNTS(cycle_count_id) ON DELETE CASCADE",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "CHECK (line_number >= 1)",
+        "CHECK (expected_quantity >= 0)",
+        "CHECK (counted_quantity >= 0)"
+      ]
+    },
+    "system_users": {
+      "cols": {
+        "user_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "employee_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "username": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(50)",
+          "default": null
+        },
+        "password_hash": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "email": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "account_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "LOCKED",
+            "SUSPENDED",
+            "DISABLED"
+          ]
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "last_login_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        }
+      },
+      "pk": [
+        "user_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (user_id)",
+        "UNIQUE (username)",
+        "UNIQUE (email)",
+        "UNIQUE (employee_id)",
+        "FOREIGN KEY (employee_id) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (account_status IN ('ACTIVE','LOCKED','SUSPENDED','DISABLED'))"
+      ]
+    },
+    "customers": {
+      "cols": {
+        "customer_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "customer_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null
+        },
+        "customer_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "customer_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null,
+          "options": [
+            "RETAIL",
+            "WHOLESALE",
+            "DISTRIBUTOR",
+            "CORPORATE"
+          ]
+        },
+        "email": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "phone": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "customer_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "SUSPENDED"
+          ]
+        }
+      },
+      "pk": [
+        "customer_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (customer_id)",
+        "UNIQUE (customer_code)",
+        "CHECK (customer_type IN ('RETAIL','WHOLESALE','DISTRIBUTOR','CORPORATE'))",
+        "CHECK (customer_status IN ('ACTIVE','INACTIVE','SUSPENDED'))"
+      ]
+    },
+    "customer_addresses": {
+      "cols": {
+        "address_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "customer_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "customers"
+        },
+        "address_type": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "SHIPPING",
+          "options": [
+            "SHIPPING",
+            "BILLING",
+            "BOTH"
+          ]
+        },
+        "address_line": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "city": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "state": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "country": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(80)",
+          "default": null
+        },
+        "postal_code": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null
+        },
+        "is_default": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "N",
+          "options": [
+            "Y",
+            "N"
+          ]
+        }
+      },
+      "pk": [
+        "address_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (address_id)",
+        "FOREIGN KEY (customer_id) REFERENCES CUSTOMERS(customer_id) ON DELETE CASCADE",
+        "CHECK (address_type IN ('SHIPPING','BILLING','BOTH'))",
+        "CHECK (is_default IN ('Y','N'))"
+      ]
+    },
+    "sales_orders": {
+      "cols": {
+        "sales_order_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "customer_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "customers"
+        },
+        "shipping_address_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "customer_addresses"
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "created_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "order_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "order_date": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "order_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": "PENDING",
+          "options": [
+            "PENDING",
+            "CONFIRMED",
+            "ALLOCATED",
+            "PICKING",
+            "SHIPPED",
+            "DELIVERED",
+            "CANCELLED"
+          ]
+        },
+        "payment_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "UNPAID",
+          "options": [
+            "UNPAID",
+            "PARTIAL",
+            "PAID",
+            "COD"
+          ]
+        },
+        "total_amount": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(14,2)",
+          "default": "0"
+        },
+        "delivery_instructions": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "sales_order_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (sales_order_id)",
+        "UNIQUE (order_number)",
+        "FOREIGN KEY (customer_id) REFERENCES CUSTOMERS(customer_id)",
+        "FOREIGN KEY (shipping_address_id) REFERENCES CUSTOMER_ADDRESSES(address_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (created_by) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (order_status IN ('PENDING','CONFIRMED','ALLOCATED','PICKING','SHIPPED','DELIVERED','CANCELLED'))",
+        "CHECK (payment_status IN ('UNPAID','PARTIAL','PAID','COD'))",
+        "CHECK (total_amount >= 0)"
+      ]
+    },
+    "sales_order_lines": {
+      "cols": {
+        "sales_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "sales_orders"
+        },
+        "line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "ordered_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "unit_price": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        },
+        "line_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "OPEN",
+          "options": [
+            "OPEN",
+            "RESERVED",
+            "PICKED",
+            "SHIPPED",
+            "CANCELLED"
+          ]
+        }
+      },
+      "pk": [
+        "sales_order_id",
+        "line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (sales_order_id, line_number)",
+        "FOREIGN KEY (sales_order_id) REFERENCES SALES_ORDERS(sales_order_id) ON DELETE CASCADE",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "CHECK (line_number >= 1)",
+        "CHECK (ordered_quantity > 0)",
+        "CHECK (unit_price >= 0)",
+        "CHECK (line_status IN ('OPEN','RESERVED','PICKED','SHIPPED','CANCELLED'))"
+      ]
+    },
+    "order_status_history": {
+      "cols": {
+        "history_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(12)",
+          "default": null
+        },
+        "sales_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "sales_orders"
+        },
+        "changed_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "old_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null
+        },
+        "new_status": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null
+        },
+        "changed_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "remarks": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        }
+      },
+      "pk": [
+        "history_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (history_id)",
+        "FOREIGN KEY (sales_order_id) REFERENCES SALES_ORDERS(sales_order_id) ON DELETE CASCADE",
+        "FOREIGN KEY (changed_by) REFERENCES SYSTEM_USERS(user_id)"
+      ]
+    },
+    "inventory_reservations": {
+      "cols": {
+        "reservation_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "sales_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "order_line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "balance_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_balances"
+        },
+        "reserved_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "reserved_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "reservation_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "PICKED",
+            "RELEASED",
+            "CANCELLED"
+          ]
+        }
+      },
+      "pk": [
+        "reservation_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (reservation_id)",
+        "FOREIGN KEY (sales_order_id, order_line_number)\n    REFERENCES SALES_ORDER_LINES(sales_order_id, line_number)",
+        "FOREIGN KEY (balance_id) REFERENCES INVENTORY_BALANCES(balance_id)",
+        "CHECK (reserved_quantity > 0)",
+        "CHECK (reservation_status IN ('ACTIVE','PICKED','RELEASED','CANCELLED'))"
+      ]
+    },
+    "pick_tasks": {
+      "cols": {
+        "pick_task_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "sales_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "order_line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "source_location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "assigned_to": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "quantity_to_pick": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "quantity_picked": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": "0"
+        },
+        "pick_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "PENDING",
+          "options": [
+            "PENDING",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "SHORT_PICKED",
+            "CANCELLED"
+          ]
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "completed_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        }
+      },
+      "pk": [
+        "pick_task_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (pick_task_id)",
+        "FOREIGN KEY (sales_order_id, order_line_number)\n    REFERENCES SALES_ORDER_LINES(sales_order_id, line_number)",
+        "FOREIGN KEY (source_location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "FOREIGN KEY (assigned_to) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (quantity_to_pick > 0)",
+        "CHECK (quantity_picked >= 0)",
+        "CHECK (pick_status IN ('PENDING','IN_PROGRESS','COMPLETED','SHORT_PICKED','CANCELLED'))"
+      ]
+    },
+    "carriers": {
+      "cols": {
+        "carrier_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "carrier_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "contact_name": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "phone": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "email": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "carrier_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "SUSPENDED"
+          ]
+        }
+      },
+      "pk": [
+        "carrier_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (carrier_id)",
+        "UNIQUE (carrier_name)",
+        "CHECK (carrier_status IN ('ACTIVE','INACTIVE','SUSPENDED'))"
+      ]
+    },
+    "vehicles": {
+      "cols": {
+        "vehicle_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "carrier_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "carriers"
+        },
+        "plate_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null
+        },
+        "vehicle_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(40)",
+          "default": null,
+          "options": [
+            "VAN",
+            "BOX_TRUCK",
+            "SEMI_TRAILER",
+            "REFRIGERATED",
+            "MOTORCYCLE"
+          ]
+        },
+        "max_capacity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,2)",
+          "default": null
+        },
+        "vehicle_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "AVAILABLE",
+          "options": [
+            "AVAILABLE",
+            "IN_USE",
+            "MAINTENANCE",
+            "RETIRED"
+          ]
+        }
+      },
+      "pk": [
+        "vehicle_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (vehicle_id)",
+        "UNIQUE (plate_number)",
+        "FOREIGN KEY (carrier_id) REFERENCES CARRIERS(carrier_id)",
+        "CHECK (vehicle_type IN ('VAN','BOX_TRUCK','SEMI_TRAILER','REFRIGERATED','MOTORCYCLE'))",
+        "CHECK (max_capacity > 0)",
+        "CHECK (vehicle_status IN ('AVAILABLE','IN_USE','MAINTENANCE','RETIRED'))"
+      ]
+    },
+    "drivers": {
+      "cols": {
+        "driver_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "employee_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "first_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "last_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "phone": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "license_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(40)",
+          "default": null
+        },
+        "license_expiry": {
+          "type": "date",
+          "required": true,
+          "auto": false,
+          "sql": "DATE",
+          "default": null
+        },
+        "driver_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null,
+          "options": [
+            "INTERNAL",
+            "CONTRACTOR",
+            "CARRIER"
+          ]
+        },
+        "driver_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "ON_DUTY",
+            "OFF_DUTY",
+            "SUSPENDED"
+          ]
+        }
+      },
+      "pk": [
+        "driver_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (driver_id)",
+        "UNIQUE (license_number)",
+        "UNIQUE (employee_id)",
+        "FOREIGN KEY (employee_id) REFERENCES EMPLOYEES(employee_id)",
+        "CHECK (driver_type IN ('INTERNAL','CONTRACTOR','CARRIER'))",
+        "CHECK (driver_status IN ('ACTIVE','ON_DUTY','OFF_DUTY','SUSPENDED'))"
+      ]
+    },
+    "delivery_routes": {
+      "cols": {
+        "route_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "route_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "start_location": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "end_location": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "estimated_distance": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10,2)",
+          "default": null
+        },
+        "estimated_duration_minutes": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "route_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "INACTIVE",
+            "ARCHIVED"
+          ]
+        }
+      },
+      "pk": [
+        "route_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (route_id)",
+        "UNIQUE (route_name)",
+        "CHECK (estimated_distance >= 0)",
+        "CHECK (estimated_duration_minutes > 0)",
+        "CHECK (route_status IN ('ACTIVE','INACTIVE','ARCHIVED'))"
+      ]
+    },
+    "route_stops": {
+      "cols": {
+        "route_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "delivery_routes"
+        },
+        "stop_sequence": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(4)",
+          "default": null
+        },
+        "customer_address_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "customer_addresses"
+        },
+        "stop_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "estimated_arrival_offset_min": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        }
+      },
+      "pk": [
+        "route_id",
+        "stop_sequence"
+      ],
+      "rules": [
+        "PRIMARY KEY (route_id, stop_sequence)",
+        "FOREIGN KEY (route_id) REFERENCES DELIVERY_ROUTES(route_id) ON DELETE CASCADE",
+        "FOREIGN KEY (customer_address_id) REFERENCES CUSTOMER_ADDRESSES(address_id)",
+        "CHECK (stop_sequence >= 1)",
+        "CHECK (estimated_arrival_offset_min IS NULL OR estimated_arrival_offset_min >= 0)"
+      ]
+    },
+    "shipments": {
+      "cols": {
+        "shipment_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "sales_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "sales_orders"
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "carrier_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "carriers"
+        },
+        "route_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "delivery_routes"
+        },
+        "driver_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "drivers"
+        },
+        "vehicle_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "vehicles"
+        },
+        "shipment_number": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null
+        },
+        "tracking_number": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(50)",
+          "default": null
+        },
+        "shipped_date": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        },
+        "shipment_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": "PREPARING",
+          "options": [
+            "PREPARING",
+            "DISPATCHED",
+            "IN_TRANSIT",
+            "OUT_FOR_DELIVERY",
+            "DELIVERED",
+            "FAILED",
+            "RETURNED"
+          ]
+        }
+      },
+      "pk": [
+        "shipment_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (shipment_id)",
+        "UNIQUE (shipment_number)",
+        "UNIQUE (tracking_number)",
+        "FOREIGN KEY (sales_order_id) REFERENCES SALES_ORDERS(sales_order_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)",
+        "FOREIGN KEY (carrier_id) REFERENCES CARRIERS(carrier_id)",
+        "FOREIGN KEY (route_id) REFERENCES DELIVERY_ROUTES(route_id)",
+        "FOREIGN KEY (driver_id) REFERENCES DRIVERS(driver_id)",
+        "FOREIGN KEY (vehicle_id) REFERENCES VEHICLES(vehicle_id)",
+        "CHECK (shipment_status IN ('PREPARING','DISPATCHED','IN_TRANSIT','OUT_FOR_DELIVERY','DELIVERED','FAILED','RETURNED'))"
+      ]
+    },
+    "shipment_items": {
+      "cols": {
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "item_line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "sales_order_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "order_line_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(6)",
+          "default": null
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "shipped_quantity": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        }
+      },
+      "pk": [
+        "shipment_id",
+        "item_line_number"
+      ],
+      "rules": [
+        "PRIMARY KEY (shipment_id, item_line_number)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id) ON DELETE CASCADE",
+        "FOREIGN KEY (sales_order_id, order_line_number)\n    REFERENCES SALES_ORDER_LINES(sales_order_id, line_number)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "CHECK (item_line_number >= 1)",
+        "CHECK (shipped_quantity > 0)"
+      ]
+    },
+    "delivery_schedules": {
+      "cols": {
+        "schedule_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "planned_dispatch_at": {
+          "type": "datetime-local",
+          "required": true,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        },
+        "expected_delivery_at": {
+          "type": "datetime-local",
+          "required": true,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        },
+        "actual_delivery_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        },
+        "schedule_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "ACTIVE",
+          "options": [
+            "ACTIVE",
+            "REVISED",
+            "COMPLETED",
+            "DELAYED"
+          ]
+        },
+        "revision_number": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(4)",
+          "default": "1"
+        }
+      },
+      "pk": [
+        "schedule_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (schedule_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id) ON DELETE CASCADE",
+        "CHECK (expected_delivery_at >= planned_dispatch_at)",
+        "CHECK (schedule_status IN ('ACTIVE','REVISED','COMPLETED','DELAYED'))",
+        "CHECK (revision_number >= 1)"
+      ]
+    },
+    "delivery_attempts": {
+      "cols": {
+        "attempt_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "driver_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "drivers"
+        },
+        "attempt_number": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(3)",
+          "default": null
+        },
+        "attempt_timestamp": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "attempt_outcome": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null,
+          "options": [
+            "SUCCEEDED",
+            "FAILED",
+            "RESCHEDULED"
+          ]
+        },
+        "failure_reason": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        }
+      },
+      "pk": [
+        "attempt_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (attempt_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id) ON DELETE CASCADE",
+        "FOREIGN KEY (driver_id) REFERENCES DRIVERS(driver_id)",
+        "CHECK (attempt_number >= 1)",
+        "CHECK (attempt_outcome IN ('SUCCEEDED','FAILED','RESCHEDULED'))"
+      ]
+    },
+    "proof_of_delivery": {
+      "cols": {
+        "pod_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "recipient_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(120)",
+          "default": null
+        },
+        "delivered_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "signature_reference": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "photo_reference": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "delivery_notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "pod_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (pod_id)",
+        "UNIQUE (shipment_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id)"
+      ]
+    },
+    "inventory_transactions": {
+      "cols": {
+        "transaction_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(12)",
+          "default": null
+        },
+        "product_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "products"
+        },
+        "location_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "storage_locations"
+        },
+        "lot_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_lots"
+        },
+        "performed_by": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "employees"
+        },
+        "goods_receipt_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "goods_receipts"
+        },
+        "adjustment_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "stock_adjustments"
+        },
+        "transfer_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "stock_transfers"
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "transaction_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(25)",
+          "default": null,
+          "options": [
+            "RECEIPT",
+            "SHIPMENT",
+            "ADJUSTMENT",
+            "TRANSFER_IN",
+            "TRANSFER_OUT",
+            "CYCLE_COUNT"
+          ]
+        },
+        "quantity_change": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(14,3)",
+          "default": null
+        },
+        "transaction_date": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "notes": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        }
+      },
+      "pk": [
+        "transaction_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (transaction_id)",
+        "FOREIGN KEY (product_id) REFERENCES PRODUCTS(product_id)",
+        "FOREIGN KEY (location_id) REFERENCES STORAGE_LOCATIONS(location_id)",
+        "FOREIGN KEY (lot_id) REFERENCES INVENTORY_LOTS(lot_id)",
+        "FOREIGN KEY (performed_by) REFERENCES EMPLOYEES(employee_id)",
+        "FOREIGN KEY (goods_receipt_id) REFERENCES GOODS_RECEIPTS(goods_receipt_id)",
+        "FOREIGN KEY (adjustment_id) REFERENCES STOCK_ADJUSTMENTS(adjustment_id)",
+        "FOREIGN KEY (transfer_id) REFERENCES STOCK_TRANSFERS(transfer_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id)",
+        "CHECK (transaction_type IN ('RECEIPT','SHIPMENT','ADJUSTMENT','TRANSFER_IN','TRANSFER_OUT','CYCLE_COUNT'))",
+        "CHECK (quantity_change <> 0)",
+        "CHECK (\n        (CASE WHEN goods_receipt_id IS NOT NULL THEN 1 ELSE 0 END +\n         CASE WHEN adjustment_id    IS NOT NULL THEN 1 ELSE 0 END +\n         CASE WHEN transfer_id      IS NOT NULL THEN 1 ELSE 0 END +\n         CASE WHEN shipment_id      IS NOT NULL THEN 1 ELSE 0 END) = 1\n    )"
+      ]
+    },
+    "tracking_events": {
+      "cols": {
+        "tracking_event_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(12)",
+          "default": null
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "recorded_by": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "event_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(40)",
+          "default": null
+        },
+        "event_description": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "event_timestamp": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "event_location": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        }
+      },
+      "pk": [
+        "tracking_event_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (tracking_event_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id) ON DELETE CASCADE",
+        "FOREIGN KEY (recorded_by) REFERENCES SYSTEM_USERS(user_id)"
+      ]
+    },
+    "shipment_location_updates": {
+      "cols": {
+        "location_update_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(12)",
+          "default": null
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "latitude": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(9,6)",
+          "default": null
+        },
+        "longitude": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(9,6)",
+          "default": null
+        },
+        "location_description": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "data_source": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": "MANUAL",
+          "options": [
+            "MANUAL",
+            "CARRIER_FEED",
+            "DRIVER_APP"
+          ]
+        },
+        "recorded_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "location_update_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (location_update_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id) ON DELETE CASCADE",
+        "CHECK (latitude IS NULL OR (latitude BETWEEN -90 AND 90))",
+        "CHECK (longitude IS NULL OR (longitude BETWEEN -180 AND 180))",
+        "CHECK (data_source IN ('MANUAL','CARRIER_FEED','DRIVER_APP'))"
+      ]
+    },
+    "delivery_exceptions": {
+      "cols": {
+        "exception_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "reported_by": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "exception_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(40)",
+          "default": null,
+          "options": [
+            "DELAY",
+            "DAMAGED",
+            "LOST",
+            "ADDRESS_ISSUE",
+            "FAILED_ATTEMPT",
+            "WEATHER"
+          ]
+        },
+        "exception_description": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        },
+        "reported_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "resolution_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "OPEN",
+          "options": [
+            "OPEN",
+            "INVESTIGATING",
+            "RESOLVED",
+            "ESCALATED"
+          ]
+        },
+        "resolved_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        }
+      },
+      "pk": [
+        "exception_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (exception_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id) ON DELETE CASCADE",
+        "FOREIGN KEY (reported_by) REFERENCES SYSTEM_USERS(user_id)",
+        "CHECK (exception_type IN ('DELAY','DAMAGED','LOST','ADDRESS_ISSUE','FAILED_ATTEMPT','WEATHER'))",
+        "CHECK (resolution_status IN ('OPEN','INVESTIGATING','RESOLVED','ESCALATED'))"
+      ]
+    },
+    "alert_rules": {
+      "cols": {
+        "alert_rule_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "rule_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "rule_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(30)",
+          "default": null,
+          "options": [
+            "LOW_STOCK",
+            "EXPIRY_WARNING",
+            "SHIPMENT_DELAY",
+            "CAPACITY_THRESHOLD"
+          ]
+        },
+        "threshold_value": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(12,3)",
+          "default": null
+        },
+        "severity": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": "MEDIUM",
+          "options": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "is_active": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "Y",
+          "options": [
+            "Y",
+            "N"
+          ]
+        },
+        "created_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "alert_rule_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (alert_rule_id)",
+        "UNIQUE (rule_name)",
+        "CHECK (rule_type IN ('LOW_STOCK','EXPIRY_WARNING','SHIPMENT_DELAY','CAPACITY_THRESHOLD'))",
+        "CHECK (severity IN ('LOW','MEDIUM','HIGH','CRITICAL'))",
+        "CHECK (is_active IN ('Y','N'))"
+      ]
+    },
+    "system_alerts": {
+      "cols": {
+        "alert_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "alert_rule_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "alert_rules"
+        },
+        "balance_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "inventory_balances"
+        },
+        "shipment_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "shipments"
+        },
+        "resolved_by": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "alert_title": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "alert_message": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(500)",
+          "default": null
+        },
+        "severity": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(15)",
+          "default": null,
+          "options": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "generated_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "alert_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "OPEN",
+          "options": [
+            "OPEN",
+            "ACKNOWLEDGED",
+            "RESOLVED",
+            "DISMISSED"
+          ]
+        },
+        "resolved_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        }
+      },
+      "pk": [
+        "alert_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (alert_id)",
+        "FOREIGN KEY (alert_rule_id) REFERENCES ALERT_RULES(alert_rule_id)",
+        "FOREIGN KEY (balance_id) REFERENCES INVENTORY_BALANCES(balance_id)",
+        "FOREIGN KEY (shipment_id) REFERENCES SHIPMENTS(shipment_id)",
+        "FOREIGN KEY (resolved_by) REFERENCES SYSTEM_USERS(user_id)",
+        "CHECK (severity IN ('LOW','MEDIUM','HIGH','CRITICAL'))",
+        "CHECK (alert_status IN ('OPEN','ACKNOWLEDGED','RESOLVED','DISMISSED'))"
+      ]
+    },
+    "notification_dispatches": {
+      "cols": {
+        "dispatch_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(12)",
+          "default": null
+        },
+        "alert_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_alerts"
+        },
+        "recipient_user_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "recipient_address": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(150)",
+          "default": null
+        },
+        "notification_channel": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null,
+          "options": [
+            "EMAIL",
+            "SMS",
+            "IN_APP",
+            "WEBHOOK"
+          ]
+        },
+        "sent_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "delivery_status": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": "PENDING",
+          "options": [
+            "PENDING",
+            "SENT",
+            "FAILED",
+            "BOUNCED"
+          ]
+        },
+        "delivery_response": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        }
+      },
+      "pk": [
+        "dispatch_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (dispatch_id)",
+        "FOREIGN KEY (alert_id) REFERENCES SYSTEM_ALERTS(alert_id) ON DELETE CASCADE",
+        "FOREIGN KEY (recipient_user_id) REFERENCES SYSTEM_USERS(user_id)",
+        "CHECK (notification_channel IN ('EMAIL','SMS','IN_APP','WEBHOOK'))",
+        "CHECK (delivery_status IN ('PENDING','SENT','FAILED','BOUNCED'))"
+      ]
+    },
+    "roles": {
+      "cols": {
+        "role_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "role_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "role_description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        },
+        "is_active": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CHAR(1)",
+          "default": "Y",
+          "options": [
+            "Y",
+            "N"
+          ]
+        }
+      },
+      "pk": [
+        "role_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (role_id)",
+        "UNIQUE (role_name)",
+        "CHECK (is_active IN ('Y','N'))"
+      ]
+    },
+    "permissions": {
+      "cols": {
+        "permission_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "permission_code": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "permission_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(100)",
+          "default": null
+        },
+        "permission_description": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "VARCHAR2(255)",
+          "default": null
+        }
+      },
+      "pk": [
+        "permission_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (permission_id)",
+        "UNIQUE (permission_code)"
+      ]
+    },
+    "role_permissions": {
+      "cols": {
+        "role_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "roles"
+        },
+        "permission_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "permissions"
+        },
+        "assigned_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "role_id",
+        "permission_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (role_id, permission_id)",
+        "FOREIGN KEY (role_id) REFERENCES ROLES(role_id) ON DELETE CASCADE",
+        "FOREIGN KEY (permission_id) REFERENCES PERMISSIONS(permission_id) ON DELETE CASCADE"
+      ]
+    },
+    "user_roles": {
+      "cols": {
+        "user_role_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(10)",
+          "default": null
+        },
+        "user_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "role_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "roles"
+        },
+        "warehouse_id": {
+          "type": "number",
+          "required": false,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "warehouses"
+        },
+        "assigned_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "expires_at": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": null
+        }
+      },
+      "pk": [
+        "user_role_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (user_role_id)",
+        "FOREIGN KEY (user_id) REFERENCES SYSTEM_USERS(user_id) ON DELETE CASCADE",
+        "FOREIGN KEY (role_id) REFERENCES ROLES(role_id)",
+        "FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSES(warehouse_id)"
+      ]
+    },
+    "audit_logs": {
+      "cols": {
+        "audit_id": {
+          "type": "number",
+          "required": false,
+          "auto": true,
+          "sql": "NUMBER(14)",
+          "default": null
+        },
+        "user_id": {
+          "type": "number",
+          "required": true,
+          "auto": false,
+          "sql": "NUMBER(10)",
+          "default": null,
+          "ref": "system_users"
+        },
+        "action_type": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(20)",
+          "default": null,
+          "options": [
+            "INSERT",
+            "UPDATE",
+            "DELETE",
+            "APPROVE",
+            "LOGIN",
+            "EXPORT"
+          ]
+        },
+        "entity_name": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "record_identifier": {
+          "type": "text",
+          "required": true,
+          "auto": false,
+          "sql": "VARCHAR2(60)",
+          "default": null
+        },
+        "old_values": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CLOB",
+          "default": null
+        },
+        "new_values": {
+          "type": "text",
+          "required": false,
+          "auto": false,
+          "sql": "CLOB",
+          "default": null
+        },
+        "action_timestamp": {
+          "type": "datetime-local",
+          "required": false,
+          "auto": false,
+          "sql": "TIMESTAMP",
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "pk": [
+        "audit_id"
+      ],
+      "rules": [
+        "PRIMARY KEY (audit_id)",
+        "FOREIGN KEY (user_id) REFERENCES SYSTEM_USERS(user_id)",
+        "CHECK (action_type IN ('INSERT','UPDATE','DELETE','APPROVE','LOGIN','EXPORT'))"
+      ]
+    }
+  },
+  {
+    "vw_inventory_by_warehouse": "select * from VW_INVENTORY_BY_WAREHOUSE",
+    "vw_low_stock_report": "select * from VW_LOW_STOCK_REPORT",
+    "vw_warehouse_utilization": "select * from VW_WAREHOUSE_UTILIZATION",
+    "vw_inbound_receiving_report": "select * from VW_INBOUND_RECEIVING_REPORT",
+    "vw_shipment_delay_analysis": "select * from VW_SHIPMENT_DELAY_ANALYSIS",
+    "vw_slow_moving_products": "select * from VW_SLOW_MOVING_PRODUCTS",
+    "vw_inventory_transaction_history": "select * from VW_INVENTORY_TRANSACTION_HISTORY",
+    "vw_cycle_count_discrepancies": "select * from VW_CYCLE_COUNT_DISCREPANCIES",
+    "vw_delivery_performance": "select * from VW_DELIVERY_PERFORMANCE",
+    "vw_active_reservations": "select * from VW_ACTIVE_RESERVATIONS",
+    "vw_open_system_alerts": "select * from VW_OPEN_SYSTEM_ALERTS",
+    "r4_1": "SELECT\n    w.warehouse_code,\n    w.warehouse_name,\n    wz.zone_name,\n    sl.location_code,\n    p.sku,\n    p.product_name,\n    NVL(il.lot_number, 'NO-LOT') AS lot_number,\n    ib.quantity_on_hand,\n    ib.quantity_reserved,\n    ib.quantity_available\nFROM INVENTORY_BALANCES ib\nJOIN STORAGE_LOCATIONS sl   ON ib.location_id = sl.location_id\nJOIN WAREHOUSE_ZONES wz     ON sl.zone_id = wz.zone_id\nJOIN WAREHOUSES w           ON wz.warehouse_id = w.warehouse_id\nJOIN PRODUCTS p             ON ib.product_id = p.product_id\nLEFT JOIN INVENTORY_LOTS il ON ib.lot_id = il.lot_id\nWHERE w.warehouse_status = 'ACTIVE'\n  AND ib.quantity_on_hand > 0\nORDER BY w.warehouse_code, p.sku",
+    "r4_2": "SELECT\n    w.warehouse_code,\n    p.sku,\n    p.product_name,\n    p.reorder_level,\n    p.reorder_quantity,\n    NVL(SUM(ib.quantity_available), 0) AS total_available_qty,\n    (p.reorder_level - NVL(SUM(ib.quantity_available), 0)) AS shortage_qty\nFROM PRODUCTS p\nCROSS JOIN WAREHOUSES w\nLEFT JOIN WAREHOUSE_ZONES wz    ON wz.warehouse_id = w.warehouse_id\nLEFT JOIN STORAGE_LOCATIONS sl  ON sl.zone_id = wz.zone_id\nLEFT JOIN INVENTORY_BALANCES ib ON ib.location_id = sl.location_id\n                               AND ib.product_id = p.product_id\nWHERE p.product_status = 'ACTIVE'\nGROUP BY\n    w.warehouse_code,\n    p.sku,\n    p.product_name,\n    p.reorder_level,\n    p.reorder_quantity\nHAVING NVL(SUM(ib.quantity_available), 0) < p.reorder_level\nORDER BY shortage_qty DESC",
+    "r4_3": "SELECT\n    w.warehouse_code,\n    wz.zone_code,\n    wz.zone_type,\n    wz.zone_capacity,\n    NVL(SUM(ib.quantity_on_hand), 0) AS occupied_qty,\n    ROUND((NVL(SUM(ib.quantity_on_hand), 0) / NULLIF(wz.zone_capacity, 0)) * 100, 2) AS utilization_pct\nFROM WAREHOUSES w\nJOIN WAREHOUSE_ZONES wz         ON wz.warehouse_id = w.warehouse_id\nLEFT JOIN STORAGE_LOCATIONS sl  ON sl.zone_id = wz.zone_id\nLEFT JOIN INVENTORY_BALANCES ib ON ib.location_id = sl.location_id\nGROUP BY w.warehouse_code, wz.zone_code, wz.zone_type, wz.zone_capacity\nORDER BY utilization_pct DESC",
+    "r4_4": "SELECT\n    po.po_number,\n    s.supplier_name,\n    p.sku,\n    p.product_name,\n    pol.ordered_quantity,\n    NVL(SUM(grl.received_quantity), 0) AS received_quantity,\n    (pol.ordered_quantity - NVL(SUM(grl.received_quantity), 0)) AS remaining_quantity\nFROM PURCHASE_ORDERS po\nJOIN SUPPLIERS s              ON po.supplier_id = s.supplier_id\nJOIN PURCHASE_ORDER_LINES pol ON po.purchase_order_id = pol.purchase_order_id\nJOIN PRODUCTS p               ON pol.product_id = p.product_id\nLEFT JOIN GOODS_RECEIPT_LINES grl\n    ON pol.purchase_order_id = grl.purchase_order_id\n   AND pol.line_number = grl.po_line_number\nGROUP BY po.po_number, s.supplier_name, p.sku, p.product_name, pol.ordered_quantity\nORDER BY po.po_number",
+    "r4_5": "SELECT\n    sh.shipment_number,\n    so.order_number,\n    c.customer_name,\n    cr.carrier_name,\n    ds.planned_dispatch_at,\n    ds.expected_delivery_at,\n    ds.actual_delivery_at,\n    CASE\n        WHEN ds.actual_delivery_at > ds.expected_delivery_at THEN\n            ROUND((CAST(ds.actual_delivery_at AS DATE) - CAST(ds.expected_delivery_at AS DATE)) * 24 * 60, 1)\n        ELSE 0\n    END AS delay_minutes,\n    CASE\n        WHEN ds.actual_delivery_at > ds.expected_delivery_at THEN 'DELAYED'\n        ELSE 'ON_TIME'\n    END AS delivery_timeliness\nFROM SHIPMENTS sh\nJOIN SALES_ORDERS so         ON sh.sales_order_id = so.sales_order_id\nJOIN CUSTOMERS c             ON so.customer_id = c.customer_id\nJOIN CARRIERS cr             ON sh.carrier_id = cr.carrier_id\nJOIN DELIVERY_SCHEDULES ds   ON sh.shipment_id = ds.shipment_id\nORDER BY delay_minutes DESC",
+    "r4_6": "SELECT\n    supplier_code AS partner_code,\n    supplier_name AS partner_name,\n    email,\n    phone,\n    'SUPPLIER'    AS partner_role\nFROM SUPPLIERS\nWHERE supplier_status = 'ACTIVE'\nUNION\nSELECT\n    customer_code AS partner_code,\n    customer_name AS partner_name,\n    email,\n    phone,\n    'CUSTOMER'    AS partner_role\nFROM CUSTOMERS\nWHERE customer_status = 'ACTIVE'\nORDER BY partner_role, partner_code",
+    "r4_7": "SELECT product_id FROM SUPPLIER_PRODUCTS\nINTERSECT\nSELECT product_id FROM SALES_ORDER_LINES",
+    "r4_8": "SELECT product_id, sku, product_name\nFROM PRODUCTS\nWHERE product_status = 'ACTIVE'\nMINUS\nSELECT DISTINCT p.product_id, p.sku, p.product_name\nFROM PRODUCTS p\nJOIN INVENTORY_TRANSACTIONS it ON p.product_id = it.product_id\nWHERE it.transaction_type = 'SHIPMENT'",
+    "r4_9": "SELECT\n    cr.carrier_name,\n    NVL(dr.route_name, 'Direct') AS route_name,\n    COUNT(DISTINCT sh.shipment_id) AS shipments_count,\n    SUM(CASE WHEN sh.shipment_status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered_count,\n    COUNT(da.attempt_id) AS total_delivery_attempts\nFROM CARRIERS cr\nJOIN SHIPMENTS sh              ON cr.carrier_id = sh.carrier_id\nLEFT JOIN DELIVERY_ROUTES dr   ON sh.route_id = dr.route_id\nLEFT JOIN DELIVERY_ATTEMPTS da ON sh.shipment_id = da.shipment_id\nGROUP BY cr.carrier_name, dr.route_name\nHAVING COUNT(DISTINCT sh.shipment_id) >= 1\nORDER BY shipments_count DESC"
+  }
+]
