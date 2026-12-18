@@ -102,7 +102,10 @@ for i, q in enumerate(
 ):
     reports["r4_" + str(i + 1)] = q[:-1]
 assert len(reports) == 20, reports.keys()
-(root / "backend/catalog.json").write_text(json.dumps([schema, reports], indent=2))
+catalog_path = root / "backend/catalog.json"
+generated = json.dumps([schema, reports], indent=2)
+if not catalog_path.exists() or catalog_path.read_text(encoding="utf-8") != generated:
+    catalog_path.write_text(generated, encoding="utf-8", newline="\n")
 if "--preview" not in sys.argv:
     sys.exit()
 target = root / "preview.db"
