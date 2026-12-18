@@ -1,14 +1,27 @@
 # Nabta WMS
 
-The application is isolated in this folder. The sibling folder 04_SQL and the original logo are inputs. Oracle provisioning reads the supplied scripts. Normal startup never runs them. The frontend uses the login frames and exported artwork from Figma.
+Nabta is an Oracle 21c XE warehouse management project with a Next.js interface and a FastAPI service. Start with the [Oracle deliverables](04_SQL/) or the [database walkthrough](docs/database.md).
+
+## Database project
+
+| Deliverable | Files |
+|---|---|
+| Relational schema | [Tables](04_SQL/Warehouse_Project/01_schema/01_tables.sql), [constraints](04_SQL/Warehouse_Project/01_schema/02_constraints.sql), [indexes](04_SQL/Warehouse_Project/01_schema/03_indexes.sql) |
+| Seed data | [109 inserts](04_SQL/Warehouse_Project/02_data/01_sample_data.sql) |
+| Oracle PL/SQL | [Functions](04_SQL/Warehouse_Project/04_programming/functions.sql), [procedures](04_SQL/Warehouse_Project/04_programming/procedures.sql), [triggers](04_SQL/Warehouse_Project/04_programming/triggers.sql) |
+| Reporting | [Analytical views](04_SQL/Warehouse_Project/03_queries/reports.sql), [R4 queries](04_SQL/Warehouse_Project/R4_DQL_Queries.sql), [relational algebra PDF](04_SQL/Deliverable%20R4%20-%20DQL%20Reports%20and%20Relational%20Algebra.pdf) |
+| Testing | [Original SQL tests](04_SQL/Warehouse_Project/05_testing/test_cases.sql), [isolated Oracle workflow tests](check_oracle.py) |
+| Bonus | [Views and synonyms](04_SQL/Warehouse_Project/views%20and%20Synonyms%28BONUS%29.sql), [user control template](04_SQL/user%20control%28BONUS%29.sql) |
+
+All 11 SQL files in Warehouse_Project are byte-for-byte originals. The separate user control example prompts for three passwords instead of publishing hardcoded credentials. The ZIP is the original partial archive. Use the expanded directory for installation.
 
 ## Fresh checkout
 
-This repository contains the Next.js frontend, FastAPI backend, Oracle adapter, tests and deployment tools. The original Oracle source folder, database files and credentials are kept separately. For a new setup, place the supplied 04_SQL/Warehouse_Project directory alongside the cloned repository. Use PowerShell 7, Node.js 24, Python 3.12 and uv. Run ./preview.ps1 for a fresh offline installation, or see [Oracle deployment](docs/oracle.md) to configure an existing database. Local rollback tags are only present in the original workspace. Browser tests on an existing installation can read NABTA_ADMIN_PASSWORD from the environment.
+Clone the repository and run commands from its root. All SQL sources required by the installer are included. For Oracle, follow the [fresh installation guide](docs/database.md). For a local demo without Oracle, use the optional preview below. Local configuration files, databases, passwords and prior rollback checkpoints are excluded from Git.
 
 ## Start the Oracle application on Windows
 
-Open PowerShell 7 in B:\my\Nabta\app. Run ./oracle.ps1 and open [Nabta](http://127.0.0.1:3000). Stop just the Nabta services with ./oracle.ps1 -Stop. Add -Rebuild after frontend changes. The launcher uses the existing WMS-Oracle-XE WSL distribution and its wms-xe Docker container. It checks that the app reaches Oracle before reporting success. It leaves the shared database running when the app stops.
+Open PowerShell 7 at the repository root. Run ./oracle.ps1 and open [Nabta](http://127.0.0.1:3000). Stop just the Nabta services with ./oracle.ps1 -Stop. Add -Rebuild after frontend changes. The launcher uses the existing WMS-Oracle-XE WSL distribution and its wms-xe Docker container. It checks that the app reaches Oracle before reporting success. It leaves the shared database running when the app stops.
 
 Sign in with the accounts and passwords already configured locally. The existing administrator email still contains the word preview. It identifies an account and does not select a database. Verify [the live connection](http://127.0.0.1:3000/api/v1/health) for database Oracle, service XEPDB1 and preview false. Sessions are process-local on loopback and end on API restart.
 
@@ -52,9 +65,7 @@ Use My tasks to start work, add items to a new document or review pending action
 ./verify.ps1
 ~~~
 
-The preview stop command targets the two process IDs and start times recorded by the launcher. The verifier checks the SHA-256 hashes of the original 22 files. The pre-upgrade snapshot is before-roles.db. To roll back this update alone, stop the app, retain a copy of the current preview.db and accounts.local, restore the snapshot as preview.db and use the nabta-review-1 Git tag with a rebuilt web bundle. This restores the previous preview data including old permissions. For a clean demo, stop first and rename preview.db to an unused backup name, then start again. To rebuild after source edits, stop and run ./preview.ps1 -Rebuild.
-
-**To undo this entire installation**, stop it, close terminals using this folder, then move the whole app folder out of B:\my\Nabta using File Explorer. The original project has only 04_SQL and logo.png at the root. Keep the moved folder if you want to restore your work later. Generated files, local Git history, logs and preview data all move with it. Package-manager caches outside the project can remain. For source review, the local Git tag before-app contains only the integrity manifest. Run git diff --stat before-app HEAD inside app to inspect the implementation.
+The preview stop command targets the two process IDs and start times recorded by the launcher. The verifier checks the 15 distributed files. On the original development machine, ./verify.ps1 -Originals checks the separate 22-file baseline. To rebuild after source edits, stop and run ./preview.ps1 -Rebuild.
 
 For Oracle mode, run ./oracle.ps1 -Stop instead. Keep a private copy of the local connection files. The separate Oracle schemas remain in XEPDB1. Moving the application cannot undo committed business transactions.
 

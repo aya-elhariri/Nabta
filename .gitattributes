@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.png binary
 *.svg binary
+
+04_SQL/** -text -diff whitespace=-trailing-space,cr-at-eol
+04_SQL/**/*.sql diff
+04_SQL/**/*.md diff

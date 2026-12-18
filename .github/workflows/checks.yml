@@ -4,15 +4,18 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - run: sha256sum --check docs/distribution.sha256
       - run: pip install -r backend/requirements.txt
       - run: ruff check backend --select F
+      - run: python catalog.py --preview
+      - run: git diff --exit-code -- backend/catalog.json
+      - run: python -m pytest tests -q
       - run: npm ci --prefix web
       - run: npm run build --prefix web
-      - run: python -m pytest tests/test_contract.py -q

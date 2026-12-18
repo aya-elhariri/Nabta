@@ -4,6 +4,8 @@ The local app uses the existing wms-xe Docker container inside WMS-Oracle-XE, re
 
 Keep *.local files private and outside version control. The two *-owner.local files hold provisioning credentials. The server reads only nabta.local. The service uses one FastAPI worker with in-memory session state on loopback. Oracle stores business records, accounts, grants and audit events. Redis is used for the separate HTTPS deployment configuration.
 
+See [database walkthrough](database.md) for a fresh checkout.
+
 ## Installation record
 
 The installer read the table, constraint and index scripts, loaded the 109 original sample inserts in order, deployed the original PL/SQL and reporting definitions, and executed the nine R4 queries. SQL*Plus encountered inline comments after statement terminators in the sample file. The installer sends the original insert statements individually through the Oracle driver. Explicit seed IDs require advancing identity sequences before generated IDs can be used. No table definition was edited.
@@ -14,7 +16,7 @@ Existing local accounts, password hashes, employee links, role assignments and a
 
 ## Verification and recovery
 
-Run ./verify.ps1 for the source manifest. Run .venv/Scripts/python check_oracle.py only to exercise the QA schema. It resets QA passwords, creates test documents and commits inventory movements in QA. Never redirect these tests to the live schema. Run npm test --prefix web for browser smoke tests against the local Oracle application. They sign in and generate login audit events.
+Run ./verify.ps1 for the distribution manifest. Use ./verify.ps1 -Originals only in the original workspace. Run .venv/Scripts/python check_oracle.py only to exercise the QA schema. It resets QA passwords, creates test documents and commits inventory movements in QA. Never redirect these tests to the live schema. Run npm test --prefix web for browser smoke tests against the local Oracle application. They sign in and generate login audit events.
 
 For rollback, stop the Oracle application with ./oracle.ps1 -Stop and launch ./preview.ps1 for the previous SQLite snapshot. The Git tag nabta-roles-2 records pre-cutover application code. Oracle writes remain separate. Do not remove the shared container or its storage. A production rollout requires separate backup, recovery, TLS and capacity planning.
 

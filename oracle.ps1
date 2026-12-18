@@ -17,11 +17,17 @@ try {
         if(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue){throw "Port $port in use. Stop the previous application first."}
     }
     if(!(Test-Path nabta.local)){throw 'Missing local Oracle connection profile.'}
-    $engine = wsl.exe -d WMS-Oracle-XE -- docker inspect -f '{{.State.Running}}' wms-xe
-    if($engine -ne 'true') {
-        wsl.exe -d WMS-Oracle-XE -- service docker start
-        wsl.exe -d WMS-Oracle-XE -- docker start wms-xe
+    if($env:NABTA_XE_CONTAINER) {
+        if($env:NABTA_XE_CONTAINER -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.-]*$'){throw 'Invalid Oracle container name.'}
+        docker start $env:NABTA_XE_CONTAINER
         if($LASTEXITCODE){throw 'Oracle container startup failed.'}
+    } else {
+        $engine = wsl.exe -d WMS-Oracle-XE -- docker inspect -f '{{.State.Running}}' wms-xe
+        if($engine -ne 'true') {
+            wsl.exe -d WMS-Oracle-XE -- service docker start
+            wsl.exe -d WMS-Oracle-XE -- docker start wms-xe
+            if($LASTEXITCODE){throw 'Oracle container startup failed.'}
+        }
     }
     $env:API_URL='http://127.0.0.1:8137'
     if($Rebuild -or !(Test-Path web/.next/BUILD_ID)){

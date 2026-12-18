@@ -1,10 +1,17 @@
+param([switch]$Originals)
 $ErrorActionPreference = 'Stop'
-Push-Location (Split-Path $PSScriptRoot -Parent)
-try {
-    $inputs = @(Get-ChildItem -LiteralPath 04_SQL -Recurse -File -Force) + @(Get-Item -LiteralPath logo.png)
-    $actual = $inputs | Get-FileHash -Algorithm SHA256 |
-        ForEach-Object {"$($_.Hash)  $([IO.Path]::GetRelativePath($PWD,$_.Path))"} | Sort-Object
-    $diff = Compare-Object (Get-Content "$PSScriptRoot/docs/original.sha256") $actual
-    if ($diff) { $diff | Format-Table; throw 'Original file manifest does not match.' }
-    Write-Host "$($actual.Count) original file checksums match."
-} finally { Pop-Location }
+$base = $PSScriptRoot
+$manifest = 'distribution.sha256'
+if ($Originals) {
+    $base = Split-Path $PSScriptRoot -Parent
+    $manifest = 'original.sha256'
+}
+$expected = Get-Content -LiteralPath (Join-Path $PSScriptRoot "docs/$manifest")
+foreach ($line in $expected) {
+    $hash, $relative = $line -split '  ',2
+    $file = Join-Path $base ($relative.Replace('\','/'))
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash) {
+        throw "Checksum mismatch in $relative"
+    }
+}
+Write-Host "$($expected.Count) files match $manifest"

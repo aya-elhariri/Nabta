@@ -2,10 +2,11 @@
 
 from pathlib import Path
 import json, re, secrets, subprocess, sqlite3, datetime as dt
+import os, sys
 import oracledb
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT.parent / "04_SQL" / "Warehouse_Project"
+SRC = ROOT / "04_SQL" / "Warehouse_Project"
 DSN = "127.0.0.1:1521/XEPDB1"
 SCRIPTS = [
     "01_schema/01_tables.sql",
@@ -23,17 +24,21 @@ CAT = json.loads((ROOT / "backend/catalog.json").read_text())[0]
 
 
 def sqlplus(commands, admin=False):
-    args = [
-        "wsl.exe",
-        "-d",
-        "WMS-Oracle-XE",
-        "--",
+    container = os.getenv("NABTA_XE_CONTAINER", "wms-xe")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", container):
+        raise ValueError("Invalid Oracle container name")
+    args = (
+        []
+        if "NABTA_XE_CONTAINER" in os.environ
+        else ["wsl.exe", "-d", "WMS-Oracle-XE", "--"]
+    )
+    args += [
         "docker",
         "exec",
         "-i",
         "-u",
         "oracle",
-        "wms-xe",
+        container,
         "sqlplus",
         "-s",
         "/ as sysdba" if admin else "/nolog",
@@ -228,6 +233,7 @@ def populate(name):
 
 def grant(name):
     import os
+
     os.environ.update(NABTA_MODE="oracle-local", APP_ORIGIN="http://127.0.0.1:3000")
     from backend.access import readonly, editable
 
@@ -260,6 +266,19 @@ def grant(name):
 
 
 if __name__ == "__main__":
+    if any(
+        (ROOT / f"{name}{suffix}.local").exists()
+        for name in ["nabta", "nabta_qa"]
+        for suffix in ["", "-owner"]
+    ):
+        raise SystemExit("Existing profiles detected. Do not rerun provisioning.")
+    if not (ROOT / "preview.db").exists():
+        # Only used to generate an initial set of role assignments and local credentials.
+        subprocess.run(
+            [sys.executable, str(ROOT / "catalog.py"), "--preview"],
+            check=True,
+            cwd=ROOT,
+        )
     for test in [True, False]:
         name = prepare(test)
         load(name)

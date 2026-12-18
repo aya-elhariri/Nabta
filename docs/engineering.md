@@ -24,6 +24,6 @@ The route index and input schemas are in openapi.json. Record payloads use value
 
 ## Review scope
 
-The automated preview tests cover schema exposure, permissions, session revocation, inventory workflows, rollback, procedure equivalents, report execution and exports. Browser tests cover administration at two viewport sizes, role-specific home pages, task forms, and client portals. They do not exercise every possible form or confirm visual pixel identity. CI can build without the original sources and runs catalog and OpenAPI checks. The full integration suite needs the local preview fixture and the browser suite needs the running services.
+The automated preview tests cover schema exposure, permissions, session revocation, inventory workflows, rollback, procedure equivalents, report execution and exports. Browser tests cover administration at two viewport sizes, role-specific home pages, task forms, and client portals. They do not exercise every possible form or confirm visual pixel identity. CI verifies the distributed Oracle files, generates a fresh fixture from the supplied SQL, runs the backend tests and builds Next.js. The full integration suite needs the local preview fixture and the browser suite needs the running services.
 
 Keep secrets, personal data, generated databases and logs out of Git. Never run the original scripts from application startup. No Git remote or external deployment is configured.

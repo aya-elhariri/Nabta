@@ -5,7 +5,7 @@ import re, json, sqlite3, sys, secrets
 from argon2 import PasswordHasher
 
 root = Path(__file__).resolve().parent
-src = root.parent / "04_SQL" / "Warehouse_Project"
+src = root / "04_SQL" / "Warehouse_Project"
 
 
 def read(name):
